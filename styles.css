@@ -1,0 +1,1267 @@
+/* ==========================================================================
+   Sudoku — Modern Responsive Stylesheet (Light & Dark Themes)
+   ========================================================================== */
+
+:root {
+  /* Light Theme Palette */
+  --bg: #f3f5f9;
+  --surface: #ffffff;
+  --surface-subtle: #e8edf5;
+  --surface-hover: #dfe7f3;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  --accent: #2563eb;
+  --accent-strong: #1d4ed8;
+  --accent-soft: #e0ecff;
+  --accent-text: #ffffff;
+
+  /* Board Colors */
+  --board-bg: #ffffff;
+  --grid-line: #cbd5e1;
+  --grid-box-line: #1e293b;
+  --cell-given: #0f172a;
+  --cell-user: #1d4ed8;
+  --cell-note: #526077;
+  --cell-note-match-bg: #bfdbfe;
+  --cell-note-match-text: #1e3a8a;
+  --cell-peer: #eef3fb;
+  --cell-same: #cfe0fc;
+  --cell-selected: #b3cffb;
+  --cell-selected-ring: #2563eb;
+  --cell-conflict-bg: #fee2e2;
+  --cell-conflict-text: #dc2626;
+  --cell-error-text: #dc2626;
+  --cell-error-bg: #ffe4e6;
+  --cell-error-selected-bg: #fecdd3;
+  --cell-hint-flash: #dcfce7;
+
+  /* Shadows & Radii */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.18);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  /* Layout Tokens */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+               "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+[data-theme="dark"] {
+  --bg: #0d1117;
+  --surface: #161b26;
+  --surface-subtle: #1f2736;
+  --surface-hover: #283244;
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #8b9bb4;
+
+  --accent: #3b82f6;
+  --accent-strong: #60a5fa;
+  --accent-soft: #1e3a5f;
+  --accent-text: #ffffff;
+
+  --board-bg: #141a24;
+  --grid-line: #293345;
+  --grid-box-line: #64748b;
+  --cell-given: #f1f5f9;
+  --cell-user: #7dd3fc;
+  --cell-note: #94a3b8;
+  --cell-note-match-bg: #1e4b82;
+  --cell-note-match-text: #e0f2fe;
+  --cell-peer: #1b2434;
+  --cell-same: #233857;
+  --cell-selected: #2a4d80;
+  --cell-selected-ring: #60a5fa;
+  --cell-conflict-bg: #471d24;
+  --cell-conflict-text: #fca5a5;
+  --cell-error-text: #f87171;
+  --cell-error-bg: #3e1920;
+  --cell-error-selected-bg: #58212b;
+  --cell-hint-flash: #14432a;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+/* ==========================================================================
+   Reset & Touch Optimization
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background-color: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  touch-action: manipulation;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   App Shell
+   ========================================================================== */
+
+.app-shell {
+  height: 100dvh;
+  width: 100%;
+  max-width: 1220px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding-top: max(10px, var(--safe-top));
+  padding-right: max(14px, var(--safe-right));
+  padding-bottom: max(10px, var(--safe-bottom));
+  padding-left: max(14px, var(--safe-left));
+  gap: 10px;
+  overflow: hidden;
+}
+
+/* Header */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  height: 44px;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  color: #ffffff;
+  box-shadow: var(--shadow-sm);
+}
+
+.brand-title {
+  font-size: 1.35rem;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--grid-line);
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.icon-btn:hover {
+  background: var(--surface-subtle);
+}
+
+.icon-btn:active {
+  transform: scale(0.95);
+}
+
+/* Show moon in light mode, sun in dark mode */
+.icon-sun {
+  display: none;
+}
+.icon-moon {
+  display: block;
+}
+[data-theme="dark"] .icon-sun {
+  display: block;
+}
+[data-theme="dark"] .icon-moon {
+  display: none;
+}
+
+.primary-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 0.94rem;
+  font-weight: 650;
+  box-shadow: var(--shadow-sm);
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.primary-pill-btn:hover {
+  background: var(--accent-strong);
+}
+
+.primary-pill-btn:active {
+  transform: scale(0.96);
+}
+
+.secondary-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  color: var(--text-primary);
+  font-size: 0.94rem;
+  font-weight: 600;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.secondary-pill-btn:hover {
+  background: var(--surface-hover);
+}
+
+.secondary-pill-btn:active {
+  transform: scale(0.96);
+}
+
+/* ==========================================================================
+   Main Layout (Portrait default: stacked)
+   ========================================================================== */
+
+.game-layout {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.board-section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-height: 0;
+}
+
+/* Info Bar: Difficulty + Stats */
+.info-bar {
+  width: 100%;
+  max-width: var(--board-size, 580px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.difficulty-tabs {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface-subtle);
+  border-radius: var(--radius-pill);
+  padding: 3px;
+  gap: 2px;
+}
+
+.diff-tab {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.diff-tab:hover {
+  color: var(--text-primary);
+}
+
+.diff-tab[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.stats-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--grid-line);
+  font-size: 0.86rem;
+}
+
+.stat-label {
+  color: var(--text-muted);
+  font-weight: 550;
+}
+
+.stat-value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.timer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--grid-line);
+  font-size: 0.9rem;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.timer-pill:hover {
+  background: var(--surface-subtle);
+}
+
+.timer-pill:active {
+  transform: scale(0.96);
+}
+
+.timer-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.timer-pill .icon-play {
+  display: none;
+}
+.timer-pill.is-paused .icon-pause {
+  display: none;
+}
+.timer-pill.is-paused .icon-play {
+  display: block;
+}
+
+/* ==========================================================================
+   Sudoku Board
+   ========================================================================== */
+
+.board-frame {
+  position: relative;
+  /* Portrait sizing: maximize square board while reserving space for header, stats, tools & numpad */
+  --board-size: min(calc(100vw - 28px), calc(100dvh - 320px), 620px);
+  width: var(--board-size);
+  height: var(--board-size);
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  background: var(--board-bg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Ensure info-bar aligns cleanly with board width */
+.board-section .info-bar {
+  max-width: min(calc(100vw - 28px), calc(100dvh - 320px), 620px);
+}
+
+.board {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  border: 2.5px solid var(--grid-box-line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+.cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-right: 1px solid var(--grid-line);
+  border-bottom: 1px solid var(--grid-line);
+  background: var(--board-bg);
+  font-size: clamp(1.2rem, 3.6vmin, 2.25rem);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--cell-user);
+  transition: background-color 0.08s ease;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Remove redundant outer edges */
+.cell[data-col="8"] {
+  border-right: none;
+}
+.cell[data-row="8"] {
+  border-bottom: none;
+}
+
+/* Strong 3x3 Box Borders */
+.cell[data-col="2"],
+.cell[data-col="5"] {
+  border-right: 2.5px solid var(--grid-box-line);
+}
+.cell[data-row="2"],
+.cell[data-row="5"] {
+  border-bottom: 2.5px solid var(--grid-box-line);
+}
+
+/* Given Clue Styling */
+.cell.is-given {
+  font-weight: 700;
+  color: var(--cell-given);
+}
+
+/* Highlight States (ordered by priority) */
+.cell.is-peer {
+  background: var(--cell-peer);
+}
+
+.cell.is-same {
+  background: var(--cell-same);
+}
+
+.cell.is-conflict {
+  background: var(--cell-conflict-bg);
+  color: var(--cell-conflict-text);
+}
+
+.cell.is-given.is-conflict {
+  color: var(--cell-conflict-text);
+}
+
+.cell.is-error {
+  background: var(--cell-error-bg);
+  color: var(--cell-error-text);
+}
+
+.cell.is-selected {
+  background: var(--cell-selected);
+  z-index: 2;
+}
+
+.cell.is-selected::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 2.5px var(--cell-selected-ring);
+  pointer-events: none;
+}
+
+.cell.is-selected.is-error,
+.cell.is-selected.is-conflict {
+  background: var(--cell-error-selected-bg);
+}
+
+.cell:focus-visible {
+  outline: none;
+}
+
+.cell-value {
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Notes 3x3 Mini-Grid */
+.notes-grid {
+  position: absolute;
+  inset: 2px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  pointer-events: none;
+}
+
+.note-digit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(0.48rem, 1.35vmin, 0.78rem);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--cell-note);
+  border-radius: 3px;
+}
+
+.note-digit.is-hidden {
+  visibility: hidden;
+}
+
+.note-digit.is-note-match {
+  background: var(--cell-note-match-bg);
+  color: var(--cell-note-match-text);
+  font-weight: 750;
+}
+
+/* Micro-animations */
+.cell.pop .cell-value {
+  animation: cell-pop 0.16s ease-out;
+}
+
+.cell.hint-flash {
+  animation: hint-flash 0.7s ease-out;
+}
+
+.cell.shake .cell-value {
+  animation: cell-shake 0.28s ease-in-out;
+}
+
+@keyframes cell-pop {
+  0% { transform: scale(0.72); opacity: 0.5; }
+  65% { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+@keyframes hint-flash {
+  0% { background: var(--cell-hint-flash); }
+  100% { background: var(--cell-selected); }
+}
+
+@keyframes cell-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  50% { transform: translateX(3px); }
+  75% { transform: translateX(-2px); }
+}
+
+/* Pause & Loading Overlays */
+.pause-overlay,
+.loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  background: rgba(243, 245, 249, 0.88);
+}
+
+[data-theme="dark"] .pause-overlay,
+[data-theme="dark"] .loading-overlay {
+  background: rgba(13, 17, 23, 0.88);
+}
+
+.pause-overlay[hidden],
+.loading-overlay[hidden] {
+  display: none;
+}
+
+.board.is-paused .cell-value,
+.board.is-paused .notes-grid {
+  opacity: 0;
+}
+
+.pause-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.pause-title {
+  font-size: 1.5rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.resume-btn {
+  padding: 0 24px;
+  min-height: 48px;
+  font-size: 1rem;
+}
+
+.spinner {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3.5px solid var(--surface-subtle);
+  border-top-color: var(--accent);
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ==========================================================================
+   Controls (Tool Row + Number Pad)
+   ========================================================================== */
+
+.controls-section {
+  width: 100%;
+  max-width: min(calc(100vw - 28px), calc(100dvh - 320px), 620px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.tool-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.tool-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 58px;
+  padding: 6px 8px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--grid-line);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease, color 0.14s ease;
+}
+
+.tool-btn:hover:not(:disabled) {
+  background: var(--surface-subtle);
+}
+
+.tool-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.tool-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.tool-btn.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+[data-theme="dark"] .tool-btn.is-active {
+  color: #93c5fd;
+}
+
+.tool-badge {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  font-size: 0.62rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+}
+
+.tool-btn.is-active .tool-badge {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.tool-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tool-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* Number Pad — Portrait tablet/desktop: crisp single row of 9 wide keys */
+.numpad {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 6px;
+  touch-action: manipulation;
+}
+
+.num-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 62px;
+  padding: 6px 2px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--grid-line);
+  color: var(--accent-strong);
+  box-shadow: var(--shadow-sm);
+  transition: background-color 0.12s ease, transform 0.1s ease, border-color 0.12s ease, opacity 0.15s ease;
+  touch-action: manipulation;
+}
+
+[data-theme="dark"] .num-btn {
+  color: #93c5fd;
+}
+
+.num-btn:hover:not(.is-complete) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.num-btn:active {
+  transform: scale(0.94);
+}
+
+.num-btn.is-complete {
+  opacity: 0.34;
+  color: var(--text-muted);
+}
+
+.num-btn.is-notes-mode {
+  border-style: dashed;
+  color: var(--text-secondary);
+}
+
+.num-digit {
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.num-count {
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1;
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.keyboard-hint {
+  display: none;
+  text-align: center;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Show keyboard shortcut hint on non-touch desktop screens */
+@media (hover: hover) and (pointer: fine) {
+  .keyboard-hint {
+    display: block;
+  }
+}
+
+/* ==========================================================================
+   Modals
+   ========================================================================== */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: fade-in 0.18s ease-out;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 380px;
+  background: var(--surface);
+  border: 1px solid var(--grid-line);
+  border-radius: 24px;
+  padding: 28px 24px 24px;
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  animation: modal-pop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modal-pop {
+  from { opacity: 0; transform: scale(0.92) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.win-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 14px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(217, 119, 6, 0.32);
+}
+
+.modal-title {
+  font-size: 1.5rem;
+  font-weight: 780;
+  letter-spacing: -0.025em;
+  margin-bottom: 6px;
+}
+
+.modal-subtitle {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+}
+
+.win-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.win-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 8px;
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+}
+
+.win-stat-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.win-stat-value {
+  font-size: 1.05rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.win-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal-primary-btn {
+  width: 100%;
+  min-height: 48px;
+  font-size: 1rem;
+}
+
+.win-diff-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.win-diff-btn {
+  min-height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 650;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.win-diff-btn:hover {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.confirm-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* ==========================================================================
+   Responsive Layouts
+   ========================================================================== */
+
+/* Landscape (iPad Landscape & Desktop wide screens): Side-by-side */
+@media (orientation: landscape) and (min-width: 720px) {
+  .app-shell {
+    padding-top: max(12px, var(--safe-top));
+    padding-bottom: max(12px, var(--safe-bottom));
+    padding-left: max(20px, var(--safe-left));
+    padding-right: max(20px, var(--safe-right));
+    gap: 10px;
+  }
+
+  .game-layout {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(20px, 3vw, 44px);
+  }
+
+  .board-section {
+    width: auto;
+    height: 100%;
+    justify-content: center;
+  }
+
+  .board-frame {
+    --board-size: min(calc(100dvh - 134px), calc(100vw - 380px), 680px);
+  }
+
+  .board-section .info-bar {
+    max-width: min(calc(100dvh - 134px), calc(100vw - 380px), 680px);
+  }
+
+  .controls-section {
+    width: clamp(270px, 28vw, 340px);
+    max-width: none;
+    gap: 14px;
+    margin-top: 44px; /* Visually align nicely with board top below info-bar */
+  }
+
+  .tool-row {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .tool-btn {
+    flex-direction: row;
+    min-height: 58px;
+    padding: 10px 14px;
+    gap: 10px;
+  }
+
+  .tool-label {
+    font-size: 0.94rem;
+  }
+
+  .numpad {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .num-btn {
+    min-height: clamp(64px, 9.5dvh, 88px);
+    border-radius: var(--radius-lg);
+  }
+
+  .num-digit {
+    font-size: clamp(1.65rem, 3.2dvh, 2.2rem);
+  }
+
+  .num-count {
+    font-size: 0.74rem;
+  }
+}
+
+/* iPad Portrait (Generous tap targets & balanced spacing) */
+@media (orientation: portrait) and (min-width: 680px) {
+  .app-shell {
+    padding-top: max(16px, var(--safe-top));
+    padding-bottom: max(18px, var(--safe-bottom));
+    padding-left: max(24px, var(--safe-left));
+    padding-right: max(24px, var(--safe-right));
+    gap: 14px;
+  }
+
+  .board-frame {
+    --board-size: min(calc(100vw - 48px), calc(100dvh - 336px), 700px);
+  }
+
+  .board-section .info-bar,
+  .controls-section {
+    max-width: min(calc(100vw - 48px), calc(100dvh - 336px), 700px);
+  }
+
+  .tool-btn {
+    min-height: 66px;
+  }
+
+  .tool-label {
+    font-size: 0.88rem;
+  }
+
+  .num-btn {
+    min-height: 74px;
+  }
+
+  .num-digit {
+    font-size: 1.85rem;
+  }
+
+  .cell {
+    font-size: clamp(1.65rem, 4.1vmin, 2.45rem);
+  }
+
+  .note-digit {
+    font-size: clamp(0.62rem, 1.45vmin, 0.88rem);
+  }
+}
+
+/* Phones & Narrow Portrait Viewports (< 580px) */
+@media (max-width: 579px) {
+  .app-shell {
+    padding-left: max(10px, var(--safe-left));
+    padding-right: max(10px, var(--safe-right));
+    padding-top: max(8px, var(--safe-top));
+    padding-bottom: max(10px, var(--safe-bottom));
+    gap: 8px;
+  }
+
+  .brand-title {
+    font-size: 1.18rem;
+  }
+
+  .primary-pill-btn {
+    padding: 0 13px;
+    font-size: 0.86rem;
+    min-height: 40px;
+  }
+
+  .icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .info-bar {
+    gap: 6px;
+  }
+
+  .diff-tab {
+    min-height: 32px;
+    padding: 0 9px;
+    font-size: 0.78rem;
+  }
+
+  .stat-pill,
+  .timer-pill {
+    min-height: 34px;
+    padding: 0 9px;
+    font-size: 0.8rem;
+  }
+
+  .board-frame {
+    --board-size: min(calc(100vw - 20px), calc(100dvh - 352px));
+  }
+
+  .board-section .info-bar,
+  .controls-section {
+    max-width: min(calc(100vw - 20px), calc(100dvh - 352px));
+  }
+
+  .cell {
+    font-size: clamp(1.15rem, 5.4vw, 1.65rem);
+  }
+
+  .note-digit {
+    font-size: clamp(0.46rem, 2vw, 0.65rem);
+  }
+
+  .tool-row {
+    gap: 6px;
+  }
+
+  .tool-btn {
+    min-height: 52px;
+    padding: 5px 4px;
+  }
+
+  .tool-label {
+    font-size: 0.72rem;
+  }
+
+  /* 5 + 4 centered finger-friendly numpad on small phones */
+  .numpad {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .num-btn {
+    flex: 0 0 calc((100% - 24px) / 5);
+    min-height: 50px;
+    padding: 4px 2px;
+    border-radius: 12px;
+  }
+
+  .num-digit {
+    font-size: 1.38rem;
+  }
+
+  .num-count {
+    font-size: 0.64rem;
+    margin-top: 2px;
+  }
+}
+
+/* Very Short Landscape (e.g., phone rotated sideways) */
+@media (orientation: landscape) and (max-height: 520px) {
+  .app-shell {
+    gap: 6px;
+    padding-top: max(6px, var(--safe-top));
+    padding-bottom: max(6px, var(--safe-bottom));
+  }
+
+  .app-header {
+    height: 36px;
+  }
+
+  .game-layout {
+    flex-direction: row;
+    gap: 14px;
+  }
+
+  .board-frame {
+    --board-size: min(calc(100dvh - 102px), calc(100vw - 280px));
+  }
+
+  .board-section .info-bar {
+    max-width: min(calc(100dvh - 102px), calc(100vw - 280px));
+  }
+
+  .controls-section {
+    width: 240px;
+    margin-top: 32px;
+    gap: 8px;
+  }
+
+  .tool-row {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+
+  .tool-btn {
+    flex-direction: row;
+    min-height: 44px;
+    padding: 6px 8px;
+  }
+
+  .numpad {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .num-btn {
+    min-height: 46px;
+  }
+
+  .num-digit {
+    font-size: 1.35rem;
+  }
+}
+
+/* Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
