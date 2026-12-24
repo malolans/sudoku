@@ -257,6 +257,10 @@ button:focus-visible {
   box-shadow: var(--shadow-sm);
 }
 
+.color-mode-btn > * {
+  pointer-events: none;
+}
+
 .color-dot {
   width: 9px;
   height: 9px;
