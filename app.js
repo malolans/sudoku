@@ -382,6 +382,7 @@
     pauseOverlay: document.getElementById('pause-overlay'),
     resumeBtn: document.getElementById('resume-btn'),
     loadingOverlay: document.getElementById('loading-overlay'),
+    feedbackToast: document.getElementById('feedback-toast'),
     themeToggle: document.getElementById('theme-toggle'),
     colorModeBtns: Array.from(document.querySelectorAll('.color-mode-btn')),
     newGameBtn: document.getElementById('new-game-btn'),
@@ -429,6 +430,7 @@
   let timerHandle = null;
   let pendingDifficulty = null;
   let winModalTimer = null;
+  let feedbackTimer = null;
 
   /* ------------------------------------------------------------------------
      Helpers
@@ -492,6 +494,34 @@
     void cell.offsetWidth;
     cell.classList.add(className);
     global.setTimeout(() => cell.classList.remove(className), 750);
+  }
+
+  function showFeedback(message) {
+    if (!els.feedbackToast) return;
+    if (feedbackTimer) {
+      global.clearTimeout(feedbackTimer);
+      feedbackTimer = null;
+    }
+    els.feedbackToast.textContent = message;
+    els.feedbackToast.hidden = false;
+    // Restart entrance animation cleanly on repeated mistakes
+    els.feedbackToast.style.animation = 'none';
+    void els.feedbackToast.offsetWidth;
+    els.feedbackToast.style.animation = '';
+    feedbackTimer = global.setTimeout(() => {
+      els.feedbackToast.hidden = true;
+      feedbackTimer = null;
+    }, 1800);
+  }
+
+  function hideFeedback() {
+    if (feedbackTimer) {
+      global.clearTimeout(feedbackTimer);
+      feedbackTimer = null;
+    }
+    if (els.feedbackToast) {
+      els.feedbackToast.hidden = true;
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -725,12 +755,18 @@
      ------------------------------------------------------------------------ */
 
   function render() {
-    const conflicts = findConflicts(state.board);
     const sel = state.selected;
     const selRow = sel >= 0 ? rowOf(sel) : -1;
     const selCol = sel >= 0 ? colOf(sel) : -1;
     const selBox = sel >= 0 ? boxOf(sel) : -1;
     const selVal = sel >= 0 ? state.board[sel] : 0;
+    // Never reveal matching digits or peers when the selected cell holds a wrong number.
+    const isSelError =
+      sel >= 0 &&
+      state.puzzle[sel] === 0 &&
+      selVal !== 0 &&
+      selVal !== state.solution[sel];
+    const highlightDigit = isSelError ? 0 : selVal;
 
     // Count correctly placed occurrences of each digit for number pad badges
     const placedCounts = new Int32Array(10);
@@ -752,15 +788,14 @@
         sel >= 0 &&
         !isSelected &&
         (rowOf(i) === selRow || colOf(i) === selCol || boxOf(i) === selBox);
-      const isSame = selVal !== 0 && val === selVal && !isSelected;
-      const isConflict = conflicts.has(i);
+      const isSame = highlightDigit !== 0 && val === highlightDigit && !isSelected;
       const isError = !isGiven && val !== 0 && val !== state.solution[i];
 
       cell.classList.toggle('is-given', isGiven);
       cell.classList.toggle('is-selected', isSelected);
       cell.classList.toggle('is-peer', isPeer);
       cell.classList.toggle('is-same', isSame);
-      cell.classList.toggle('is-conflict', isConflict);
+      cell.classList.remove('is-conflict');
       cell.classList.toggle('is-error', isError);
 
       if (val !== 0) {
@@ -778,7 +813,7 @@
         for (let d = 0; d < 9; d++) {
           const hasNote = Boolean(noteMask & (1 << d));
           notesArr[d].classList.toggle('is-hidden', !hasNote);
-          notesArr[d].classList.toggle('is-note-match', hasNote && selVal === d + 1);
+          notesArr[d].classList.toggle('is-note-match', hasNote && highlightDigit === d + 1);
           if (hasNote) activeNotes.push(d + 1);
         }
         cell.setAttribute(
@@ -969,6 +1004,7 @@
         }
       }
       pushHistory(changes);
+      hideFeedback();
       triggerCellAnim(idx, 'pop');
       saveState();
       render();
@@ -977,6 +1013,7 @@
       state.mistakes++;
       pushHistory(changes);
       triggerCellAnim(idx, 'shake');
+      showFeedback('Wrong number');
       saveState();
       render();
     }
@@ -994,6 +1031,7 @@
     state.board[idx] = 0;
     state.notes[idx] = 0;
     pushHistory([{ idx, prevVal, prevNote }]);
+    hideFeedback();
     saveState();
     render();
   }
@@ -1011,6 +1049,7 @@
       }
     }
     state.selected = entry.changes[0].idx;
+    hideFeedback();
     saveState();
     render();
   }
@@ -1062,6 +1101,7 @@
     }
 
     pushHistory(changes);
+    hideFeedback();
     triggerCellAnim(target, 'hint-flash');
     saveState();
     render();
@@ -1075,6 +1115,7 @@
   function startNewGame(difficultyKey) {
     const diff = DIFFICULTIES[difficultyKey] ? difficultyKey : state.difficulty;
     hideModals();
+    hideFeedback();
     stopTimer();
     els.loadingOverlay.hidden = false;
 

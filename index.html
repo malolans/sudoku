@@ -15,7 +15,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
   <script>
     // Apply saved or system theme before first paint to prevent theme flash.
     (function () {
@@ -149,6 +149,8 @@
           <div id="loading-overlay" class="loading-overlay" hidden>
             <div class="spinner" aria-label="Generating puzzle"></div>
           </div>
+
+          <div id="feedback-toast" class="feedback-toast" role="status" aria-live="polite" hidden></div>
         </div>
       </section>
 
@@ -262,6 +264,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

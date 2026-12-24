@@ -922,6 +922,39 @@ button:focus-visible {
   to { transform: rotate(360deg); }
 }
 
+/* Wrong-number feedback toast (overlay inside board frame, no layout shift) */
+.feedback-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 8;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--cell-error-text);
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: var(--shadow-md);
+  pointer-events: none;
+  animation: toast-pop 0.18s ease-out;
+}
+
+.feedback-toast[hidden] {
+  display: none;
+}
+
+[data-theme="dark"] .feedback-toast {
+  color: #0d1117;
+}
+
+@keyframes toast-pop {
+  from { opacity: 0; transform: translate(-50%, 6px) scale(0.95); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
 /* ==========================================================================
    Controls (Tool Row + Number Pad)
    ========================================================================== */
