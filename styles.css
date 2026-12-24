@@ -37,6 +37,17 @@
   --cell-error-selected-bg: #fecdd3;
   --cell-hint-flash: #dcfce7;
 
+  /* Digit Colors for Color Mode (Light Theme: high-contrast jewel tones) */
+  --digit-1: #dc2626;
+  --digit-2: #ea580c;
+  --digit-3: #b45309;
+  --digit-4: #15803d;
+  --digit-5: #0f766e;
+  --digit-6: #0284c7;
+  --digit-7: #4338ca;
+  --digit-8: #7e22ce;
+  --digit-9: #be185d;
+
   /* Shadows & Radii */
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
   --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
@@ -91,6 +102,17 @@
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.42);
   --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.65);
+
+  /* Digit Colors for Color Mode (Dark Theme: luminous high-contrast tones) */
+  --digit-1: #f87171;
+  --digit-2: #fb923c;
+  --digit-3: #fbbf24;
+  --digit-4: #4ade80;
+  --digit-5: #2dd4bf;
+  --digit-6: #38bdf8;
+  --digit-7: #818cf8;
+  --digit-8: #c084fc;
+  --digit-9: #f472b6;
 }
 
 /* ==========================================================================
@@ -197,6 +219,59 @@ button:focus-visible {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+/* B&W / Color Segmented Switch */
+.color-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface-subtle);
+  border: 1px solid var(--grid-line);
+  border-radius: var(--radius-pill);
+  padding: 3px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.color-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--text-secondary);
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.color-mode-btn:hover {
+  color: var(--text-primary);
+}
+
+.color-mode-btn[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.color-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: conic-gradient(
+    #ef4444,
+    #f97316,
+    #eab308,
+    #22c55e,
+    #06b6d4,
+    #6366f1,
+    #ec4899,
+    #ef4444
+  );
+  flex-shrink: 0;
 }
 
 .icon-btn {
@@ -520,6 +595,176 @@ button:focus-visible {
 .cell.is-error {
   background: var(--cell-error-bg);
   color: var(--cell-error-text);
+}
+
+/* ==========================================================================
+   Color Mode — Distinct Color per Digit (1–9)
+   ========================================================================== */
+
+[data-color-mode="color"] .cell[data-value="1"],
+[data-color-mode="color"] .num-btn[data-digit="1"],
+[data-color-mode="color"] .note-digit[data-note="1"] {
+  --d-color: var(--digit-1);
+}
+[data-color-mode="color"] .cell[data-value="2"],
+[data-color-mode="color"] .num-btn[data-digit="2"],
+[data-color-mode="color"] .note-digit[data-note="2"] {
+  --d-color: var(--digit-2);
+}
+[data-color-mode="color"] .cell[data-value="3"],
+[data-color-mode="color"] .num-btn[data-digit="3"],
+[data-color-mode="color"] .note-digit[data-note="3"] {
+  --d-color: var(--digit-3);
+}
+[data-color-mode="color"] .cell[data-value="4"],
+[data-color-mode="color"] .num-btn[data-digit="4"],
+[data-color-mode="color"] .note-digit[data-note="4"] {
+  --d-color: var(--digit-4);
+}
+[data-color-mode="color"] .cell[data-value="5"],
+[data-color-mode="color"] .num-btn[data-digit="5"],
+[data-color-mode="color"] .note-digit[data-note="5"] {
+  --d-color: var(--digit-5);
+}
+[data-color-mode="color"] .cell[data-value="6"],
+[data-color-mode="color"] .num-btn[data-digit="6"],
+[data-color-mode="color"] .note-digit[data-note="6"] {
+  --d-color: var(--digit-6);
+}
+[data-color-mode="color"] .cell[data-value="7"],
+[data-color-mode="color"] .num-btn[data-digit="7"],
+[data-color-mode="color"] .note-digit[data-note="7"] {
+  --d-color: var(--digit-7);
+}
+[data-color-mode="color"] .cell[data-value="8"],
+[data-color-mode="color"] .num-btn[data-digit="8"],
+[data-color-mode="color"] .note-digit[data-note="8"] {
+  --d-color: var(--digit-8);
+}
+[data-color-mode="color"] .cell[data-value="9"],
+[data-color-mode="color"] .num-btn[data-digit="9"],
+[data-color-mode="color"] .note-digit[data-note="9"] {
+  --d-color: var(--digit-9);
+}
+
+[data-color-mode="color"] .cell[data-value] {
+  color: var(--d-color);
+  font-weight: 600;
+}
+
+[data-color-mode="color"] .cell.is-given[data-value] {
+  font-weight: 800;
+}
+
+/* Keep conflicts & wrong entries unmistakable even on red digit 1 */
+[data-color-mode="color"] .cell.is-conflict::before,
+[data-color-mode="color"] .cell.is-error::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border: 2px dashed var(--cell-conflict-text);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+[data-color-mode="color"] .cell.is-error {
+  color: var(--cell-error-text);
+}
+
+[data-color-mode="color"] .note-digit {
+  color: var(--d-color);
+  font-weight: 700;
+}
+
+[data-color-mode="color"] .note-digit.is-note-match {
+  background: var(--d-color);
+  color: #ffffff;
+}
+
+[data-theme="dark"][data-color-mode="color"] .note-digit.is-note-match {
+  color: #0d1117;
+}
+
+[data-color-mode="color"] .num-btn:not(.is-complete) {
+  color: var(--d-color);
+  border-bottom: 3px solid var(--d-color);
+}
+
+[data-color-mode="color"] .num-btn:hover:not(.is-complete) {
+  border-color: var(--d-color);
+}
+
+/* True monochrome theme palette for B&W mode */
+[data-color-mode="bw"] {
+  --cell-peer: #f1f2f4;
+  --cell-same: #e0e3e8;
+  --cell-selected: #cfd4dc;
+  --cell-selected-ring: var(--text-primary);
+  --cell-note-match-bg: #1e293b;
+  --cell-note-match-text: #ffffff;
+}
+
+[data-theme="dark"][data-color-mode="bw"] {
+  --cell-peer: #1d222b;
+  --cell-same: #2c3240;
+  --cell-selected: #3c4354;
+  --cell-selected-ring: #f1f5f9;
+  --cell-note-match-bg: #e2e8f0;
+  --cell-note-match-text: #0f172a;
+}
+
+/* True monochrome distinction for B&W mode (given bold, user softer weight) */
+[data-color-mode="bw"] .cell:not(.is-given):not(.is-conflict):not(.is-error) {
+  color: var(--cell-given);
+}
+
+[data-color-mode="bw"] .cell:not(.is-given) .cell-value {
+  font-weight: 450;
+  opacity: 0.78;
+}
+
+[data-color-mode="bw"] .num-btn:not(.is-complete) {
+  color: var(--text-primary);
+}
+
+[data-color-mode="bw"] .diff-tab[aria-selected="true"] {
+  color: var(--text-primary);
+}
+
+[data-color-mode="bw"] .tool-btn.is-active {
+  background: var(--text-primary);
+  border-color: var(--text-primary);
+  color: var(--surface);
+}
+
+[data-color-mode="bw"] .tool-btn.is-active .tool-badge {
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+[data-color-mode="bw"] .timer-icon {
+  background: var(--surface-subtle);
+  color: var(--text-primary);
+}
+
+[data-color-mode="bw"] .brand-mark {
+  background: var(--text-primary);
+  color: var(--surface);
+}
+
+[data-color-mode="bw"] .primary-pill-btn {
+  background: var(--text-primary);
+  color: var(--surface);
+}
+
+[data-color-mode="bw"] .primary-pill-btn:hover {
+  opacity: 0.9;
+  background: var(--text-primary);
+}
+
+[data-color-mode="bw"] .num-btn:hover:not(.is-complete) {
+  background: var(--surface-subtle);
+  border-color: var(--text-primary);
 }
 
 .cell.is-selected {
@@ -1113,13 +1358,27 @@ button:focus-visible {
   }
 
   .brand-title {
-    font-size: 1.18rem;
+    font-size: 1.12rem;
+  }
+
+  .header-actions {
+    gap: 6px;
+  }
+
+  .color-mode-btn {
+    min-height: 32px;
+    padding: 0 9px;
+    font-size: 0.76rem;
   }
 
   .primary-pill-btn {
-    padding: 0 13px;
+    padding: 0 11px;
     font-size: 0.86rem;
     min-height: 40px;
+  }
+
+  .new-game-label {
+    display: none;
   }
 
   .icon-btn {

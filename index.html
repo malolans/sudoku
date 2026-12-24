@@ -22,9 +22,13 @@
       try {
         var raw = localStorage.getItem('sudoku_state_v1');
         var dark = null;
+        var colorMode = 'bw';
         if (raw) {
           var parsed = JSON.parse(raw);
           if (typeof parsed.darkMode === 'boolean') dark = parsed.darkMode;
+          if (parsed.colorMode === 'color' || parsed.colorMode === 'bw') {
+            colorMode = parsed.colorMode;
+          }
         }
         if (dark === null && window.matchMedia) {
           dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -36,6 +40,7 @@
           var statusMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
           if (statusMeta) statusMeta.setAttribute('content', 'black-translucent');
         }
+        document.documentElement.setAttribute('data-color-mode', colorMode);
       } catch (e) {}
     })();
   </script>
@@ -58,6 +63,14 @@
       </div>
 
       <div class="header-actions">
+        <div class="color-mode-switch" role="group" aria-label="Number color mode">
+          <button type="button" class="color-mode-btn" data-color-mode="bw" aria-pressed="true" title="Black and white mode (C)">B&amp;W</button>
+          <button type="button" class="color-mode-btn" data-color-mode="color" aria-pressed="false" title="Color mode (C)">
+            <span class="color-dot" aria-hidden="true"></span>
+            <span>Color</span>
+          </button>
+        </div>
+
         <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
           <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="4"/>
@@ -75,12 +88,12 @@
           </svg>
         </button>
 
-        <button id="new-game-btn" class="primary-pill-btn" type="button">
+        <button id="new-game-btn" class="primary-pill-btn" type="button" aria-label="New Game">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="23 4 23 10 17 10"/>
             <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
           </svg>
-          <span>New Game</span>
+          <span class="new-game-label">New Game</span>
         </button>
       </div>
     </header>
@@ -188,7 +201,7 @@
         <div id="numpad" class="numpad" role="group" aria-label="Number pad"></div>
 
         <p class="keyboard-hint">
-          Keys: Arrows &bull; 1–9 &bull; N Notes &bull; H Hint &bull; Z Undo &bull; Space Pause
+          Keys: Arrows &bull; 1–9 &bull; N Notes &bull; H Hint &bull; C Color &bull; Z Undo &bull; Space Pause
         </p>
       </aside>
     </main>

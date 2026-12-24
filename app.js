@@ -383,6 +383,7 @@
     resumeBtn: document.getElementById('resume-btn'),
     loadingOverlay: document.getElementById('loading-overlay'),
     themeToggle: document.getElementById('theme-toggle'),
+    colorModeBtns: Array.from(document.querySelectorAll('.color-mode-btn')),
     newGameBtn: document.getElementById('new-game-btn'),
     undoBtn: document.getElementById('undo-btn'),
     eraseBtn: document.getElementById('erase-btn'),
@@ -421,6 +422,7 @@
     autoPaused: false,
     completed: false,
     darkMode: getInitialDarkMode(),
+    colorMode: getInitialColorMode(),
     history: []
   };
 
@@ -445,6 +447,21 @@
     return Boolean(
       global.matchMedia && global.matchMedia('(prefers-color-scheme: dark)').matches
     );
+  }
+
+  function getInitialColorMode() {
+    try {
+      const raw = global.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed.colorMode === 'color' || parsed.colorMode === 'bw') {
+          return parsed.colorMode;
+        }
+      }
+    } catch (_) {
+      // Ignore storage errors
+    }
+    return 'bw';
   }
 
   function formatTime(totalSeconds) {
@@ -504,6 +521,16 @@
     }
   }
 
+  function applyColorMode(mode) {
+    state.colorMode = mode === 'color' ? 'color' : 'bw';
+    document.documentElement.setAttribute('data-color-mode', state.colorMode);
+    if (els.colorModeBtns) {
+      els.colorModeBtns.forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.colorMode === state.colorMode));
+      });
+    }
+  }
+
   /* ------------------------------------------------------------------------
      localStorage Persistence
      ------------------------------------------------------------------------ */
@@ -524,6 +551,7 @@
         paused: state.paused,
         completed: state.completed,
         darkMode: state.darkMode,
+        colorMode: state.colorMode,
         history: state.history.slice(-MAX_HISTORY)
       };
       global.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -588,6 +616,9 @@
       if (typeof data.darkMode === 'boolean') {
         state.darkMode = data.darkMode;
       }
+      if (data.colorMode === 'color' || data.colorMode === 'bw') {
+        state.colorMode = data.colorMode;
+      }
       state.history = Array.isArray(data.history)
         ? data.history
             .filter(
@@ -643,6 +674,7 @@
       for (let d = 1; d <= 9; d++) {
         const nd = document.createElement('span');
         nd.className = 'note-digit is-hidden';
+        nd.dataset.note = String(d);
         nd.textContent = String(d);
         notesGrid.appendChild(nd);
         notesForCell.push(nd);
@@ -732,12 +764,14 @@
       cell.classList.toggle('is-error', isError);
 
       if (val !== 0) {
+        cell.dataset.value = String(val);
         valEl.textContent = String(val);
         for (let d = 0; d < 9; d++) {
           notesArr[d].classList.add('is-hidden');
           notesArr[d].classList.remove('is-note-match');
         }
       } else {
+        delete cell.dataset.value;
         valEl.textContent = '';
         const noteMask = state.notes[i];
         const activeNotes = [];
@@ -1116,6 +1150,15 @@
     });
 
     // Header actions
+    els.colorModeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextMode = btn.dataset.colorMode;
+        if (nextMode === state.colorMode) return;
+        applyColorMode(nextMode);
+        saveState();
+      });
+    });
+
     els.themeToggle.addEventListener('click', () => {
       applyTheme(!state.darkMode);
       saveState();
@@ -1204,6 +1247,10 @@
       } else if (key.toLowerCase() === 'h') {
         e.preventDefault();
         handleHint();
+      } else if (key.toLowerCase() === 'c') {
+        e.preventDefault();
+        applyColorMode(state.colorMode === 'color' ? 'bw' : 'color');
+        saveState();
       } else if (key.toLowerCase() === 'u') {
         e.preventDefault();
         handleUndo();
@@ -1247,6 +1294,7 @@
 
     const restored = loadState();
     applyTheme(state.darkMode);
+    applyColorMode(state.colorMode);
 
     if (restored) {
       render();
